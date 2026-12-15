@@ -3,7 +3,7 @@ import { PROJECT_TYPES, TOOL_LABELS } from '@/core/projectTypes';
 import { usePrefs } from '@/core/prefs';
 import { activateTab, closeProject, closeTab, flush, openTab, selectTool, setPanelOpen, useProject } from '@/core/store';
 import type { ToolId } from '@/core/types';
-import { Icon, IconButton, Menu, cx, useIsMobile, type MenuItem } from '@/ui';
+import { Icon, IconButton, Menu, cx, toastError, useIsMobile, type MenuItem } from '@/ui';
 import Tour from '@/features/tour/Tour';
 import { PANELS, TOOL_ICONS, TabView, describeTab } from './registry';
 
@@ -219,7 +219,13 @@ function ProjectMenu() {
       },
     },
     { label: 'Save now', icon: 'save', onSelect: () => void flush() },
-    { label: 'Close project', icon: 'home', separated: true, onSelect: () => void closeProject() },
+    {
+      label: 'Open the demo project',
+      icon: 'book',
+      separated: true,
+      onSelect: () => void import('@/features/demo').then((m) => m.openDemo()).catch(toastError),
+    },
+    { label: 'Close project', icon: 'home', onSelect: () => void closeProject() },
   ];
   return (
     <Menu items={items}>

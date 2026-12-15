@@ -24,6 +24,14 @@ Every page in every project type has the same editor: fonts, sizes in points,
 spacing, alignment, columns, images, audio notes (recorded or uploaded),
 footnotes and page layout in real paper sizes.
 
+## Demo project
+
+The start screen offers a demo, *The Bell of Nine Tides*: a branching story
+with four endings, about thirty story nodes, a cast of characters, places and
+factions, in-world books and letters, illustrations and three thought boards.
+It is built from `src/features/demo/` the first time it is opened and then
+kept in the browser like any other project.
+
 ## Export
 
 Book for print or PDF, EPUB, Word, Markdown, plain text and a project archive.

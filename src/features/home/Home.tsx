@@ -124,6 +124,14 @@ export default function Home() {
       .finally(refresh);
   };
 
+  // Loaded on demand so the sample's text is not part of the first download.
+  const openDemoProject = () => {
+    import('@/features/demo')
+      .then((m) => m.openDemo())
+      .catch(toastError)
+      .finally(refresh);
+  };
+
   const remove = async (r: RecentProject) => {
     const folder = r.location === 'folder';
     const ok = await confirm({
@@ -174,6 +182,20 @@ export default function Home() {
             }}
           />
         </div>
+
+        <section className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line bg-paper-2 px-4 py-3" aria-labelledby="demo-heading">
+          <div className="min-w-56 flex-1">
+            <h2 id="demo-heading" className="text-sm font-semibold">
+              Demo project
+            </h2>
+            <p className="mt-0.5 text-sm text-ink-2">
+              The Bell of Nine Tides: a sample branching story with four endings, a cast of characters and places, in-world texts and thought boards. It is kept in this browser and can be changed freely.
+            </p>
+          </div>
+          <Button disabled={opening} onClick={openDemoProject}>
+            Open the demo
+          </Button>
+        </section>
 
         <section className="mt-8" aria-labelledby="recent-heading" aria-busy={opening}>
           <h2 id="recent-heading" className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-2 uppercase">
