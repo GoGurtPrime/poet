@@ -142,7 +142,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 
 export function Checkbox({ label, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
   return (
-    <label className={cx('inline-flex items-center gap-2 text-sm select-none', className)}>
+    <label className={cx('flex w-fit items-center gap-2 text-sm select-none', className)}>
       <input type="checkbox" className="size-4 rounded-xs accent-accent coarse:size-5" {...rest} />
       <span>{label}</span>
     </label>

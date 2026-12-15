@@ -168,7 +168,7 @@ function MobileLayout() {
       <div className="relative flex min-h-0 flex-1 flex-col">
         <Main />
         {panelOpen && (
-          <div className="absolute inset-0 z-30 flex" onPointerDown={(e) => e.target === e.currentTarget && setPanelOpen(false)}>
+          <div className="absolute inset-0 z-[45] flex" onPointerDown={(e) => e.target === e.currentTarget && setPanelOpen(false)}>
             <aside data-tour="panel" className="flex w-[min(22rem,88vw)] flex-col border-r border-line-strong bg-paper-2 shadow-pop">
               <Panel tool={activeTool} />
             </aside>

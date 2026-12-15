@@ -20,7 +20,7 @@ const projectMenu: TourStep = {
 const saving: TourStep = {
   target: 'save-state',
   title: 'Saving',
-  body: 'Changes are saved automatically a moment after you make them. The dot turns amber while a save is in progress and red if it fails; press it to save now.',
+  body: 'Changes are saved automatically a moment after you make them. The dot turns amber while a save is in progress and becomes a warning sign if it fails; press it to save now.',
 };
 
 export const TOURS: Record<ProjectType, TourStep[]> = {
@@ -67,7 +67,7 @@ export const TOURS: Record<ProjectType, TourStep[]> = {
       target: 'tool-export',
       tool: 'export',
       title: 'Export',
-      body: 'Export the novel as a book with front and back covers, or as an archive of the whole project. Pages can be left out of the export in their own settings.',
+      body: 'Export the novel as a book with front and back covers, or as an archive of the whole project. A page can be left out of the export from its menu in the Pages panel.',
     },
     saving,
     projectMenu,
@@ -142,7 +142,7 @@ export const TOURS: Record<ProjectType, TourStep[]> = {
     {
       target: 'main',
       title: 'Writing and layout',
-      body: 'Pages open as tabs. Choose fonts, sizes, margins and page size from the toolbar; set them for one page or for the whole project.',
+      body: 'Pages open as tabs. Fonts, sizes and spacing are in the toolbar. Page size and margins are set with the page layout button beside the title, or for the whole project in project settings.',
     },
     {
       target: 'tool-search',
