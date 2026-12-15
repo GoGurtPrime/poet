@@ -1,0 +1,556 @@
+/*
+ * Page content. Everything a document can hold is styled here, for the editor
+ * (.poet-doc.ProseMirror) and for the read-only StaticDoc (.poet-doc) alike.
+ *
+ * Units: --pt, --mm and em only, so the sheet scales with zoom and prints at
+ * true size. The few exceptions are touch affordances (the image resize
+ * handle), which must stay big enough for a finger at any zoom.
+ */
+
+/* ------------------------------ the sheet ------------------------- */
+
+.poet-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  /* Faint guides where one printed page ends and the next begins. */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--page-h) - 1px),
+    color-mix(in srgb, var(--color-line-strong, #c2ad8e) 55%, transparent) calc(var(--page-h) - 1px),
+    color-mix(in srgb, var(--color-line-strong, #c2ad8e) 55%, transparent) var(--page-h)
+  );
+}
+
+.poet-sheet > .poet-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.poet-doc {
+  position: relative;
+  min-width: 0;
+}
+
+.poet-doc.ProseMirror {
+  flex: 1 1 auto;
+  outline: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  counter-reset: poet-footnote;
+  caret-color: var(--color-accent-strong, #964338);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.poet-doc::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+/* ------------------------------ paragraphs ------------------------ */
+
+.poet-doc p {
+  margin: 0 0 var(--page-para-space, 0);
+  text-indent: var(--page-indent, 0);
+  orphans: 2;
+  widows: 2;
+}
+
+/* No first-line indent on the paragraph that opens a section. */
+.poet-doc :is(h1, h2, h3, h4) + p,
+.poet-doc li > p,
+.poet-doc p[data-first-line='none'] {
+  text-indent: 0;
+}
+
+.poet-doc p[data-first-line='indent'],
+.poet-doc :is(h1, h2, h3, h4) + p[data-first-line='indent'],
+.poet-doc li > p[data-first-line='indent'] {
+  text-indent: max(var(--page-indent, 0em), 1.4em);
+}
+
+.poet-doc p[style*='text-align: center'],
+.poet-doc p[style*='text-align: right'] {
+  text-indent: 0;
+}
+
+.poet-doc p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-ink-3, #8c7968);
+  font-style: italic;
+  pointer-events: none;
+  text-indent: 0;
+}
+
+/* ------------------------------ headings -------------------------- */
+
+.poet-doc :is(h1, h2, h3, h4) {
+  margin: 1.4em 0 0.6em;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
+  text-indent: 0;
+  hyphens: manual;
+  text-wrap: balance;
+  break-after: avoid;
+}
+.poet-doc h1 {
+  font-size: 2em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  margin-top: 0.9em;
+}
+.poet-doc h2 {
+  font-size: 1.5em;
+}
+.poet-doc h3 {
+  font-size: 1.2em;
+}
+.poet-doc h4 {
+  font-size: 1em;
+  font-style: italic;
+  margin: 1.2em 0 0.4em;
+}
+.poet-doc > :is(h1, h2, h3, h4):first-child,
+.poet-doc .column > :is(h1, h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
+/* ------------------------------ quotes, lists, rules -------------- */
+
+.poet-doc blockquote {
+  margin: 1em 0 1em 1.5em;
+  padding: 0 0 0 1em;
+  border-left: calc(var(--pt) * 1.5) solid var(--color-line-strong, #c2ad8e);
+  font-style: italic;
+  color: var(--color-ink-2, #5a483b);
+}
+.poet-doc blockquote p {
+  text-indent: 0;
+}
+.poet-doc blockquote p + p {
+  margin-top: 0.5em;
+}
+
+.poet-doc ul,
+.poet-doc ol {
+  margin: 0.6em 0;
+  padding: 0 0 0 1.8em;
+  text-align: start;
+}
+.poet-doc ul {
+  list-style: disc outside;
+}
+.poet-doc ul ul {
+  list-style-type: circle;
+}
+.poet-doc ol {
+  list-style: decimal outside;
+}
+.poet-doc ol ol {
+  list-style-type: lower-alpha;
+}
+.poet-doc li {
+  margin: 0.15em 0;
+}
+.poet-doc li > ul,
+.poet-doc li > ol {
+  margin: 0.15em 0;
+}
+
+.poet-doc hr {
+  width: 30%;
+  height: 0;
+  margin: 1.6em auto;
+  border: 0;
+  border-top: calc(var(--pt) * 0.75) solid var(--color-ink-3, #8c7968);
+  clear: both;
+}
+
+.poet-doc a {
+  color: var(--color-accent-strong, #964338);
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.15em;
+  cursor: text;
+}
+.poet-doc:not(.ProseMirror) a {
+  cursor: pointer;
+}
+
+.poet-doc mark {
+  padding: 0.05em 0;
+  border-radius: 0.15em;
+  background-color: #f6e7a8;
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.poet-doc sup,
+.poet-doc sub {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* ------------------------------ page break ------------------------ */
+
+.poet-doc .page-break {
+  position: relative;
+  /* Tall enough to click or tap; the rule itself is drawn through the middle. */
+  height: 1.6em;
+  margin: 0.6em calc(var(--page-mr) * -0.6) 0.6em calc(var(--page-ml) * -0.6);
+  clear: both;
+  text-indent: 0;
+  cursor: default;
+  user-select: none;
+}
+.poet-doc .page-break::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: calc(var(--pt) * 0.75) dashed var(--color-line-strong, #c2ad8e);
+}
+.poet-doc .page-break::after {
+  content: 'Page break';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 calc(var(--pt) * 6);
+  background: var(--color-paper, #fdfaf4);
+  color: var(--color-ink-3, #8c7968);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: calc(var(--pt) * 7.5);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.poet-doc .page-break.ProseMirror-selectednode::before {
+  border-top-color: var(--color-accent, #b0554b);
+}
+.poet-doc .page-break.ProseMirror-selectednode::after {
+  color: var(--color-accent-strong, #964338);
+}
+
+/* ------------------------------ columns --------------------------- */
+
+.poet-doc .columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.6em;
+  margin: 0.8em 0;
+  clear: both;
+}
+.poet-doc .columns[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 1.3em;
+}
+.poet-doc .column {
+  min-width: 0;
+}
+.poet-doc.ProseMirror .column {
+  outline: calc(var(--pt) * 0.5) dashed transparent;
+  outline-offset: 0.4em;
+  transition: outline-color 0.15s;
+}
+.poet-doc.ProseMirror:focus-within .columns:focus-within > .column,
+.poet-doc.ProseMirror .columns:hover > .column {
+  outline-color: var(--color-line, #dccdb5);
+}
+
+/* ------------------------------ images ---------------------------- */
+
+.poet-doc .poet-img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0.9em auto;
+  text-indent: 0;
+  text-align: center;
+  clear: both;
+}
+.poet-doc .poet-img[data-img-align='left'] {
+  margin-left: 0;
+  margin-right: auto;
+}
+.poet-doc .poet-img[data-img-align='right'] {
+  margin-left: auto;
+  margin-right: 0;
+}
+.poet-doc .poet-img[data-img-align='float-left'] {
+  float: left;
+  clear: left;
+  margin: 0.3em 1.2em 0.6em 0;
+}
+.poet-doc .poet-img[data-img-align='float-right'] {
+  float: right;
+  clear: right;
+  margin: 0.3em 0 0.6em 1.2em;
+}
+
+.poet-doc .img-inner {
+  margin: 0;
+}
+.poet-doc .img-frame {
+  position: relative;
+  line-height: 0;
+  border-radius: calc(var(--mm) * 0.6);
+}
+.poet-doc .poet-img img,
+.poet-doc .img-el {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--mm) * 0.6);
+}
+.poet-doc .img-inner.is-selected .img-frame,
+.poet-doc .poet-img.ProseMirror-selectednode .img-frame {
+  outline: calc(var(--pt) * 1.5) solid var(--color-accent, #b0554b);
+  outline-offset: calc(var(--pt) * 1.5);
+}
+
+.poet-doc .img-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  /* A finger needs this much at any zoom. */
+  width: max(calc(var(--mm) * 5), 1.5rem);
+  height: max(calc(var(--mm) * 5), 1.5rem);
+  transform: translate(35%, 35%);
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.poet-doc .img-handle.is-left {
+  right: auto;
+  left: 0;
+  transform: translate(-35%, 35%);
+  cursor: nesw-resize;
+}
+.poet-doc .img-handle::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border: calc(var(--pt) * 1) solid var(--color-accent-strong, #964338);
+  border-radius: 50%;
+  background: var(--color-paper, #fdfaf4);
+  box-shadow: 0 0 0 calc(var(--pt) * 1) rgb(255 255 255 / 0.6);
+}
+.poet-doc .img-inner.is-selected .img-handle,
+.poet-doc .img-frame:hover .img-handle {
+  opacity: 1;
+}
+
+.poet-doc .img-caption,
+.poet-doc .poet-img figcaption {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.5em 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-2, #5a483b);
+  font: inherit;
+  font-size: 0.86em;
+  font-style: italic;
+  line-height: 1.35;
+  text-align: center;
+  text-indent: 0;
+  hyphens: manual;
+}
+.poet-doc textarea.img-caption {
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  field-sizing: content;
+  min-height: 1.35em;
+}
+.poet-doc textarea.img-caption::placeholder {
+  color: var(--color-ink-3, #8c7968);
+}
+.poet-doc textarea.img-caption:focus {
+  box-shadow: 0 calc(var(--pt) * 0.75) 0 var(--color-line-strong, #c2ad8e);
+}
+
+/* ------------------------------ audio ----------------------------- */
+
+.poet-doc .poet-audio {
+  display: block;
+  margin: 0.9em 0;
+  text-indent: 0;
+  text-align: start;
+  hyphens: manual;
+  clear: both;
+}
+.poet-doc .audio-inner {
+  border-radius: calc(var(--mm) * 1.2);
+}
+.poet-doc .audio-inner.is-selected,
+.poet-doc .poet-audio.ProseMirror-selectednode .audio-inner {
+  outline: calc(var(--pt) * 1.5) solid var(--color-accent, #b0554b);
+  outline-offset: calc(var(--pt) * 1.5);
+}
+
+.poet-doc .media-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 4em;
+  padding: 0.8em 1em;
+  border: calc(var(--pt) * 0.75) dashed var(--color-line-strong, #c2ad8e);
+  border-radius: calc(var(--mm) * 1);
+  color: var(--color-ink-3, #8c7968);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.78em;
+  font-style: normal;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ------------------------------ footnotes ------------------------- */
+
+.poet-doc .fn-ref {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  font-style: normal;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  color: var(--color-accent-strong, #964338);
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.poet-doc.ProseMirror .fn-ref {
+  counter-increment: poet-footnote;
+  padding: 0 0.12em;
+  border-radius: 0.2em;
+  cursor: pointer;
+  user-select: none;
+}
+.poet-doc.ProseMirror .fn-ref::after {
+  content: counter(poet-footnote);
+}
+.poet-doc.ProseMirror .fn-ref.ProseMirror-selectednode,
+.poet-doc.ProseMirror .fn-ref:hover {
+  background: var(--color-accent-soft, #f2ddd6);
+}
+
+.poet-footnotes {
+  flex: none;
+  margin: 2em 0 0;
+  padding: 0.7em 0 0;
+  list-style: none;
+  font-size: 0.82em;
+  line-height: 1.35;
+  text-align: start;
+  text-indent: 0;
+  hyphens: manual;
+  clear: both;
+  position: relative;
+}
+.poet-footnotes::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28%;
+  border-top: calc(var(--pt) * 0.5) solid var(--color-ink-3, #8c7968);
+}
+.poet-footnotes li {
+  display: flex;
+  gap: 0.5em;
+  margin: 0 0 0.3em;
+  padding: 0;
+}
+.poet-footnotes .fn-num {
+  flex: none;
+  min-width: 1.2em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-ink-2, #5a483b);
+}
+.poet-footnotes .fn-text {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+}
+.poet-footnotes .fn-text.is-empty {
+  color: var(--color-ink-3, #8c7968);
+  font-style: italic;
+}
+.poet-footnotes button.fn-row {
+  display: flex;
+  gap: 0.5em;
+  width: 100%;
+  margin: 0;
+  padding: 0.1em 0.2em;
+  border: 0;
+  border-radius: 0.25em;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.poet-footnotes button.fn-row:hover,
+.poet-footnotes button.fn-row[aria-expanded='true'] {
+  background: var(--color-paper-2, #f6f0e4);
+}
+
+/* ------------------------------ entity references ----------------- */
+
+.poet-doc .entity-ref {
+  --entity-color: var(--color-accent, #b0554b);
+  border-radius: 0.15em;
+  background: color-mix(in srgb, var(--entity-color) 7%, transparent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--entity-color) 55%, transparent);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+  white-space: pre-wrap;
+}
+.poet-doc.ProseMirror .entity-ref {
+  cursor: pointer;
+}
+.poet-doc .entity-ref.is-missing {
+  background: none;
+  color: var(--color-ink-3, #8c7968);
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-ink-3, #8c7968);
+}
+.poet-doc.ProseMirror .entity-ref.ProseMirror-selectednode {
+  background: color-mix(in srgb, var(--entity-color) 22%, transparent);
+  outline: none;
+}
+
+/* The text being typed after "@". */
+.poet-doc .suggestion {
+  border-radius: 0.15em;
+  background: var(--color-accent-soft, #f2ddd6);
+}
+
+/* ------------------------------ editor states --------------------- */
+
+.poet-doc.ProseMirror .ProseMirror-selectednode {
+  outline: none;
+}
+.poet-doc.ProseMirror hr.ProseMirror-selectednode {
+  border-top-color: var(--color-accent, #b0554b);
+}

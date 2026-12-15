@@ -294,15 +294,23 @@ export function Popover({
       const a = anchor.getBoundingClientRect();
       const p = ref.current!.getBoundingClientRect();
       const m = 6;
+      // The visual viewport excludes the on-screen keyboard on phones.
+      const vv = window.visualViewport;
+      const viewTop = vv?.offsetTop ?? 0;
+      const viewBottom = viewTop + (vv?.height ?? window.innerHeight);
       let left = align === 'end' ? a.right - p.width : a.left;
       left = Math.max(m, Math.min(left, window.innerWidth - p.width - m));
       let top = a.bottom + 4;
-      if (top + p.height > window.innerHeight - m) top = Math.max(m, a.top - p.height - 4);
+      if (top + p.height > viewBottom - m) top = Math.max(viewTop + m, a.top - p.height - 4);
       setPos({ left, top });
     };
     place();
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    window.visualViewport?.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.visualViewport?.removeEventListener('resize', place);
+    };
   }, [open, anchor, align]);
 
   useEffect(() => {
