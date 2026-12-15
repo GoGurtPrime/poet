@@ -496,6 +496,15 @@ export function deleteEntity(id: Id) {
       }
     });
   }
+  // Board cards that linked to the entity go with it, along with their connectors.
+  for (const board of Object.values(s.boards)) {
+    const gone = new Set(board.items.filter((it) => it.ref?.kind === 'entity' && it.ref.id === id).map((it) => it.id));
+    if (!gone.size) continue;
+    updateBoard(board.id, (b) => {
+      b.items = b.items.filter((it) => !gone.has(it.id));
+      b.connectors = b.connectors.filter((c) => !gone.has(c.from) && !gone.has(c.to));
+    });
+  }
   mutate((d) => {
     delete d.entities[id];
     dropTab(d, `entity:${id}`);
