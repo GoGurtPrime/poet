@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+
+/*
+ * Theme: paper and ink. Warm off-whites for surfaces, browns for lines and
+ * secondary text, a soft red for emphasis. Corners are small but rounded.
+ * Use these tokens (bg-paper, text-ink-2, border-line, ...) rather than raw
+ * colour values so the look stays consistent.
+ */
+@theme {
+  --color-paper: #fdfaf4; /* sheets, inputs, raised surfaces */
+  --color-paper-2: #f6f0e4; /* app background, panels */
+  --color-paper-3: #ede3d2; /* rail, hover, wells */
+  --color-paper-4: #e2d5bf; /* pressed, strong wells */
+  --color-line: #dccdb5; /* hairlines */
+  --color-line-strong: #c2ad8e; /* borders that must be seen */
+  --color-ink: #2a2019; /* body text */
+  --color-ink-2: #5a483b; /* secondary text */
+  --color-ink-3: #8c7968; /* hints, disabled */
+  --color-accent: #b0554b; /* soft red */
+  --color-accent-strong: #964338;
+  --color-accent-soft: #f2ddd6;
+  --color-brown: #7b5b3e;
+  --color-ochre: #b98b3f;
+  --color-sage: #6e8262;
+  --color-slate: #5d7389;
+  --color-plum: #7d5a78;
+
+  --font-serif: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'Courier Prime', ui-monospace, 'Courier New', monospace;
+
+  --radius-xs: 0.1875rem;
+  --radius-sm: 0.3125rem;
+  --radius-md: 0.4375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+
+  --shadow-sheet: 0 0 0 1px rgb(120 90 60 / 0.14), 0 1px 2px rgb(90 60 30 / 0.1), 0 8px 24px -8px rgb(90 60 30 / 0.22);
+  --shadow-pop: 0 0 0 1px rgb(120 90 60 / 0.16), 0 6px 20px -4px rgb(70 45 20 / 0.28);
+  --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 1px 2px rgb(90 60 30 / 0.12);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-serif);
+    color: var(--color-ink);
+    background: var(--color-paper-2);
+    -webkit-text-size-adjust: 100%;
+    font-optical-sizing: auto;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+    outline-offset: 1px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/*
+ * A sheet of paper. Set the variables with paperStyle() from core/units.ts.
+ * Everything inside is sized with --mm and --pt so it scales with zoom and
+ * prints at true size.
+ */
+@layer components {
+  .paper {
+    box-sizing: border-box;
+    width: var(--page-w);
+    min-height: var(--page-h);
+    padding: var(--page-mt) var(--page-mr) var(--page-mb) var(--page-ml);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sheet);
+    border-radius: calc(var(--mm) * 0.8);
+    font-family: var(--page-font);
+    font-size: var(--page-size);
+    line-height: var(--page-leading);
+    hyphens: var(--page-hyphens);
+    text-align: var(--page-align);
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+    font-variant-numeric: oldstyle-nums proportional-nums;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Larger hit areas where the pointer is a finger. */
+@custom-variant coarse (@media (pointer: coarse));
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+}
